@@ -1,0 +1,85 @@
+:root,:root[data-theme='dark'] {
+  color-scheme: dark;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-body);
+  --bg: #151518;
+  --surface: #1d1d21;
+  --surface-2: #26262b;
+  --ink: #eeedf2;
+  --ink-2: #c4c2cc;
+  --muted: #96939f;
+  --line: #34333b;
+  --accent: #a99bff;
+  --accent-hover: #bcb1ff;
+  --accent-soft: #2c293d;
+  --accent-ink: #c6bdff;
+  --on-accent: #191624;
+  --rating: #d7b978;
+  --danger: #e3908a;
+  --danger-soft: #392523;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.14);
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.24), 0 12px 28px rgba(0, 0, 0, 0.2);
+
+  --radius: 10px;
+  --radius-sm: 6px;
+}:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f3f7;
+  --surface: #ffffff;
+  --surface-2: #eae9ef;
+  --ink: #22212a;
+  --ink-2: #4e4c59;
+  --muted: #6b6876;
+  --line: #dedce5;
+  --accent: #5143b8;
+  --accent-hover: #43369f;
+  --accent-soft: #e8e5fb;
+  --accent-ink: #40348f;
+  --on-accent: #ffffff;
+  --rating: #926b1c;
+  --danger: #a43e37;
+  --danger-soft: #f6e8e6;
+  --shadow: 0 1px 2px rgba(30, 26, 45, 0.05), 0 8px 24px rgba(30, 26, 45, 0.06);
+  --shadow-hover: 0 2px 4px rgba(30, 26, 45, 0.08), 0 12px 28px rgba(30, 26, 45, 0.1);
+}
+*,*::before,*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}::selection {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
