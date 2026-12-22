@@ -8,6 +8,8 @@ import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { WatchlistPage } from '../pages/WatchlistPage';
 import { RegisterPage } from '../pages/RegisterPage';
+import { CatalogPage } from '../pages/CatalogPage';
+import { TitleDetailsPage } from '../pages/TitleDetailsPage';
 
 export const router = createBrowserRouter([
     {
@@ -22,6 +24,9 @@ export const router = createBrowserRouter([
                 children: [
                     { path: 'entries', element: <EntriesPage /> },
                     { path: 'watchlist', element: <WatchlistPage /> },
+                    { path: 'catalog', element: <CatalogPage /> },
+                    { path: 'catalog/:genre', element: <CatalogPage /> },
+                    { path: 'titles/:id', element: <TitleDetailsPage /> },
                     { path: 'entries/:id', element: <EntryDetailsPage /> },
                 ],
             },

@@ -10,6 +10,7 @@ interface PosterProps {
 
 export function Poster({ url, title }: PosterProps) {
     const [failed, setFailed] = useState(false);
+    const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 
     if (!url || failed) {
         const style = { '--hue': hueFromTitle(title) } as CSSProperties;
@@ -23,11 +24,13 @@ export function Poster({ url, title }: PosterProps) {
     }
     return (
         <div className={styles.posterBox}>
+            {loadedUrl !== url && <span className={styles.posterSkeleton} aria-hidden="true" />}
             <img
                 className={styles.posterImg}
                 src={url}
                 alt={`Постер: ${title}`}
                 loading="lazy"
+                onLoad={() => setLoadedUrl(url)}
                 onError={() => setFailed(true)}
             />
         </div>

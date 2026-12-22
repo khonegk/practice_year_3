@@ -805,3 +805,70 @@
     transform: none;
   }
  }
+.mediaFilters, .genreNav, .pagination {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.genreNav { align-items: center; gap: 4px; }
+.genreNav a { text-decoration: none; }
+.filterField { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+.filterField > span { color: var(--ink-2); font-size: 0.88rem; font-weight: 600; }
+.filterField .input { min-width: 120px; }
+.yearFilter { display: flex; align-items: flex-end; gap: 8px; }
+.yearFilter .filterField { width: 120px; }
+.pagination { align-items: center; justify-content: center; color: var(--ink-2); }
+.suggestionRow { display: flex; align-items: center; gap: 8px; padding-right: 8px; }
+.suggestionRow .suggestion { flex: 1; min-width: 0; }
+.posterSkeleton { position: absolute; inset: 0; background: var(--surface-2); }
+.skeletonDetails { display: flex; flex-direction: column; gap: 16px; }
+.detailsLayout > .skeletonPoster { width: 100%; }
+.mediaCard { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mediaCard .entryCard { flex: 1; }
+.detailActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.statusButton, .statusButtonActive {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.statusButton:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.statusButtonActive { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.posterSkeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.statList { display: contents; }
+.distribution {
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.distributionHeader, .distributionAxis { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.8rem; }
+.distributionHeader { padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.distributionBars { height: 38px; display: flex; align-items: flex-end; gap: 3px; margin-top: 6px; }
+.distributionColumn { height: 100%; flex: 1; display: flex; align-items: flex-end; min-width: 0; }
+.distributionBar { width: 100%; border-radius: 2px 2px 0 0; background: var(--accent); opacity: 0.75; }
+.distributionAxis { margin-top: 3px; font-size: 0.7rem; }
+.catalogCountry { width: 190px; max-width: 100%; }
+.catalogCountry .input { min-width: 0; width: 100%; }
+.catalogFilterActions { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; }
+.libraryNotice { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+@media (max-width: 760px) {
+  .mediaFilters { align-items: stretch; }
+  .filterField { flex: 1; }
+  .suggestionRow { flex-wrap: wrap; padding: 8px; }
+  .suggestionRow .suggestion { flex-basis: 100%; }
+  .headerInner, .nav { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .posterSkeleton { animation: none; }
+}

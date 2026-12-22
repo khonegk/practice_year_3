@@ -4,6 +4,7 @@ from config import FRONTEND_URL
 from routers.auth import router as auth_router
 from routers.entries import router as entries_router
 from routers.watchlist import router as watchlist_router
+from routers.catalog import router as catalog_router
 from database import connect, initialize, encode
 from security import hash_password
 from routers.search import router as search_router
@@ -22,6 +23,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(entries_router)
 app.include_router(watchlist_router)
+app.include_router(catalog_router)
 
 @app.on_event("startup")
 def prepare_database():

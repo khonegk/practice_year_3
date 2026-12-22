@@ -25,6 +25,10 @@ class EntryCreate(BaseModel):
     watched_at: date
     rating: int = Field(ge=1, le=10)
     is_favorite: bool = False
+    watchlist_id: int | None = None
+    year: int | None = None
+    genres: list[str] = Field(default_factory=list)
+    countries: list[str] = Field(default_factory=list)
     kinopoisk_id: int | None = None
     imdb_id: str | None = None
     poster_url: str | None = None
@@ -58,6 +62,9 @@ class EntryOut(BaseModel):
     watched_at: date
     rating: int
     is_favorite: bool = False
+    year: int | None = None
+    genres: list[str] = Field(default_factory=list)
+    countries: list[str] = Field(default_factory=list)
     kinopoisk_id: int | None = None
     imdb_id: str | None = None
     poster_url: str | None = None

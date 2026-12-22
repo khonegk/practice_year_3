@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import styles from '../styles/app.module.css';
-import type { EntryCreate, SearchResult } from '../types';
-import { MEDIA_LABELS, todayISO } from '../utils';
+import type { EntryCreate, MediaItem, SearchResult } from '../types';
+import { todayISO } from '../utils';
 import { ErrorMessage } from './ErrorMessage';
 import { RatingPicker } from './RatingPicker';
 import { TitleSearch } from './TitleSearch';
@@ -12,6 +12,7 @@ interface EntryFormProps {
     errorMessage?: string;
     onSubmit: (data: EntryCreate) => Promise<boolean>;
     onCancel: () => void;
+    initialItem?: MediaItem;
 }
 interface FormErrors {
     title?: string;
@@ -34,11 +35,11 @@ function validate(title: string, watchedAt: string, rating: number): FormErrors 
     return errors;
 }
 
-export function EntryForm({ isBusy, errorMessage, onSubmit, onCancel }: EntryFormProps) {
-    const [title, setTitle] = useState('');
+export function EntryForm({ isBusy, errorMessage, onSubmit, onCancel, initialItem }: EntryFormProps) {
+    const [title, setTitle] = useState(initialItem?.title ?? '');
     const [watchedAt, setWatchedAt] = useState(todayISO());
     const [rating, setRating] = useState(0);
-    const [isFavorite, setIsFavorite] = useState(false);
+    const [isFavorite, setIsFavorite] = useState(initialItem?.is_favorite ?? false);
     const [selected, setSelected] = useState<SearchResult | null>(null);
     const [errors, setErrors] = useState<FormErrors>({});
 
@@ -49,22 +50,27 @@ export function EntryForm({ isBusy, errorMessage, onSubmit, onCancel }: EntryFor
         if (found.title || found.watchedAt || found.rating) {
             return;
         }
+        const source = selected ?? initialItem;
         await onSubmit({
             title: title.trim(),
-            media_type: selected?.media_type ?? 'movie',
+            media_type: source?.media_type ?? 'movie',
             watched_at: watchedAt,
             rating,
             is_favorite: isFavorite,
-            ...(selected && {
-                kinopoisk_id: selected.kinopoisk_id,
-                imdb_id: selected.imdb_id,
-                poster_url: selected.poster_url,
-                description: selected.description,
-                duration: selected.duration,
-                seasons_count: selected.seasons_count,
-                rating_kinopoisk: selected.rating_kinopoisk,
-                rating_imdb: selected.rating_imdb,
+            ...(source && {
+                kinopoisk_id: source.kinopoisk_id,
+                imdb_id: source.imdb_id,
+                poster_url: source.poster_url,
+                description: source.description,
+                duration: source.duration,
+                seasons_count: source.seasons_count,
+                year: source.year,
+                genres: source.genres,
+                countries: source.countries,
             }),
+            rating_kinopoisk: selected?.rating_kinopoisk ?? initialItem?.rating_kinopoisk,
+            rating_imdb: selected?.rating_imdb ?? initialItem?.rating_imdb,
+            watchlist_id: initialItem?.watchlist_id,
         });
     };
     const handleTitleChange = (text: string) => {
@@ -77,14 +83,14 @@ export function EntryForm({ isBusy, errorMessage, onSubmit, onCancel }: EntryFor
     };
     return (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
-            <TitleSearch
+            {initialItem ? <div className={styles.field}><span className={styles.fieldLabel}>Название</span><strong>{title}</strong></div> : <TitleSearch
                 value={title}
                 selected={selected}
                 error={errors.title}
                 onChange={handleTitleChange}
                 onSelect={handleSelect}
                 onReset={() => setSelected(null)}
-            />
+            />}
             <div className={styles.formRow}>
                 <button
                     type="button"

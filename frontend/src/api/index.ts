@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { AxiosError } from 'axios';
-import type { Entry, EntryCreate, EntryUpdate, LoginData, RegisterData, SearchResult, TitleDetails, Token, User, WatchlistItem } from '../types';
+import type { CatalogFilters, CatalogPageData, Entry, EntryCreate, EntryUpdate, LoginData, MediaItem, RegisterData, SearchResult, TitleDetails, Token, User, WatchlistItem } from '../types';
 const TOKEN_KEY = 'token';
 
 export const getStoredToken = (): string | null => localStorage.getItem(TOKEN_KEY);
@@ -104,9 +104,34 @@ export const addToWatchlist = async (item: SearchResult): Promise<WatchlistItem>
         media_type: item.media_type,
         poster_url: item.poster_url,
         year: item.year,
+        genres: item.genres,
+        countries: item.countries,
     });
     return response.data;
 };
 export const removeFromWatchlist = async (id: number): Promise<void> => {
     await apiClient.delete(`/watchlist/${id}`);
+};
+export const setManualWatchlistFavorite = async (id: number, isFavorite: boolean): Promise<void> => {
+    await apiClient.patch(`/watchlist/${id}/favorite`, { is_favorite: isFavorite });
+};
+export const addMediaToWatchlist = async (item: MediaItem): Promise<WatchlistItem> =>
+    (await apiClient.post<WatchlistItem>('/watchlist/', {
+        kinopoisk_id: item.kinopoisk_id, title: item.title, media_type: item.media_type,
+        poster_url: item.poster_url, year: item.year, genres: item.genres, countries: item.countries,
+        imdb_id: item.imdb_id, description: item.description, duration: item.duration,
+        seasons_count: item.seasons_count, rating_kinopoisk: item.rating_kinopoisk, rating_imdb: item.rating_imdb,
+    })).data;
+export const moveEntryToWatchlist = async (id: number): Promise<WatchlistItem> =>
+    (await apiClient.post<WatchlistItem>(`/watchlist/from-entry/${id}`)).data;
+
+export const getCatalogFilters = async (): Promise<CatalogFilters> => (await apiClient.get<CatalogFilters>('/catalog/filters')).data;
+export const getCatalogPage = async (params: Record<string, string | number>): Promise<CatalogPageData> =>
+    (await apiClient.get<CatalogPageData>('/catalog/', { params, timeout: 25000 })).data;
+export const getCatalogTitle = async (id: number): Promise<SearchResult> =>
+    (await apiClient.get<SearchResult>(`/catalog/title/${id}`, { timeout: 25000 })).data;
+export const getFavoriteIds = async (): Promise<number[]> => (await apiClient.get<number[]>('/catalog/favorites')).data;
+export const setTitleFavorite = async (id: number, favorite: boolean): Promise<void> => {
+    if (favorite) await apiClient.put(`/catalog/favorites/${id}`);
+    else await apiClient.delete(`/catalog/favorites/${id}`);
 };

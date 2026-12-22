@@ -31,6 +31,11 @@ def initialize() -> None:
             payload TEXT NOT NULL,
             PRIMARY KEY (user_id, kinopoisk_id)
         );
+        CREATE TABLE IF NOT EXISTS favorites (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            kinopoisk_id INTEGER NOT NULL,
+            PRIMARY KEY (user_id, kinopoisk_id)
+        );
         """)
 
 def encode(value: Any) -> str:

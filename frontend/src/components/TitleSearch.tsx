@@ -5,7 +5,7 @@ import type { RequestState, SearchResult } from '../types';
 import { MEDIA_LABELS } from '../utils';
 import { ErrorMessage } from './ErrorMessage';
 import { ExternalRatings } from './ExternalRatings';
-import { Loader } from './Loader';
+import { MediaSkeleton } from './MediaSkeleton';
 import { Poster } from './Poster';
 
 interface TitleSearchProps {
@@ -15,12 +15,14 @@ interface TitleSearchProps {
     onChange: (text: string) => void;
     onSelect: (result: SearchResult) => void;
     onReset: () => void;
+    onAdd?: (item: SearchResult) => void;
+    addBusy?: boolean;
 }
 
 const MIN_LENGTH = 2;
 const DELAY_MS = 400;
 
-export function TitleSearch({ value, selected, error, onChange, onSelect, onReset }: TitleSearchProps) {
+export function TitleSearch({ value, selected, error, onChange, onSelect, onReset, onAdd, addBusy }: TitleSearchProps) {
     const [results, setResults] = useState<RequestState<SearchResult[]>>({ status: 'idle' });
     const query = value.trim();
     const shouldSearch = !selected && query.length >= MIN_LENGTH;
@@ -30,7 +32,7 @@ export function TitleSearch({ value, selected, error, onChange, onSelect, onRese
         }
         let cancelled = false;
         const timer = setTimeout(() => {
-            setResults({ status: 'loading' });
+        setResults({ status: 'loading' });
             searchTitles(query)
                 .then((data) => {
                     if (!cancelled) setResults({ status: 'success', data });
@@ -69,12 +71,13 @@ export function TitleSearch({ value, selected, error, onChange, onSelect, onRese
                         {selected.description && <p className={styles.selectedDescription}>{selected.description}</p>}
                         <ExternalRatings kinopoisk={selected.rating_kinopoisk} imdb={selected.rating_imdb} />
                     </div>
+                    {onAdd && <button type="button" className={styles.buttonPrimary} disabled={addBusy} onClick={() => onAdd(selected)}>Добавить в список</button>}
                     <button type="button" className={styles.buttonQuiet} onClick={onReset}>
                         Сбросить выбор
                     </button>
                 </div>
             ) : (
-                shouldSearch && <Suggestions results={results} onSelect={onSelect} />
+                shouldSearch && <Suggestions results={results} onSelect={onSelect} onAdd={onAdd} addBusy={addBusy} />
             )}
         </div>
     );
@@ -82,13 +85,15 @@ export function TitleSearch({ value, selected, error, onChange, onSelect, onRese
 interface SuggestionsProps {
     results: RequestState<SearchResult[]>;
     onSelect: (result: SearchResult) => void;
+    onAdd?: (item: SearchResult) => void;
+    addBusy?: boolean;
 }
-function Suggestions({ results, onSelect }: SuggestionsProps) {
+function Suggestions({ results, onSelect, onAdd, addBusy }: SuggestionsProps) {
     if (results.status === 'idle') {
         return null;
     }
     if (results.status === 'loading') {
-        return <Loader text="Ищем в Кинопоиске..." />;
+        return <MediaSkeleton count={4} />;
     }
     if (results.status === 'error') {
         return <ErrorMessage message={results.message} />;
@@ -101,7 +106,7 @@ function Suggestions({ results, onSelect }: SuggestionsProps) {
             <p className={styles.hintLine}>Фильмы или сериал?</p>
             <ul className={styles.suggestions}>
                 {results.data.map((item) => (
-                    <li key={item.kinopoisk_id}>
+                    <li key={item.kinopoisk_id} className={styles.suggestionRow}>
                         <button type="button" className={styles.suggestion} onClick={() => onSelect(item)}>
                             <span className={styles.suggestionPoster}>
                                 <Poster url={item.poster_url} title={item.title} />
@@ -115,6 +120,7 @@ function Suggestions({ results, onSelect }: SuggestionsProps) {
                                 <ExternalRatings kinopoisk={item.rating_kinopoisk} imdb={item.rating_imdb} />
                             </span>
                         </button>
+                        {onAdd && <button type="button" className={styles.buttonQuiet} disabled={addBusy} onClick={() => onAdd(item)}>Добавить в список</button>}
                     </li>
                 ))}
             </ul>

@@ -29,6 +29,8 @@ def to_result(item: dict) -> SearchResult | None:
         poster_url=item.get("posterUrl") or item.get("posterUrlPreview"),
         rating_kinopoisk=item.get("ratingKinopoisk"),
         rating_imdb=item.get("ratingImdb"),
+        genres=[g["genre"] for g in (item.get("genres") or []) if g.get("genre")],
+        countries=[c["country"] for c in (item.get("countries") or []) if c.get("country")],
     )
 
 @router.get("/", response_model=list[SearchResult])

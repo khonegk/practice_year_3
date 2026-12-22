@@ -14,6 +14,8 @@ class SearchResult(BaseModel):
     poster_url: str | None = None
     rating_kinopoisk: float | None = None
     rating_imdb: float | None = None
+    genres: list[str] = Field(default_factory=list)
+    countries: list[str] = Field(default_factory=list)
 
 class TitleDetails(BaseModel):
     description: str | None = None
@@ -30,3 +32,12 @@ class WatchlistItem(BaseModel):
     media_type: str
     poster_url: str | None = None
     year: int | None = None
+    genres: list[str] = Field(default_factory=list)
+    countries: list[str] = Field(default_factory=list)
+    imdb_id: str | None = None
+    description: str | None = None
+    duration: int | None = None
+    seasons_count: int | None = None
+    rating_kinopoisk: float | None = None
+    rating_imdb: float | None = None
+    is_favorite: bool = False

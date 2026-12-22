@@ -6,6 +6,9 @@ export interface Entry {
     watched_at: string;
     rating: number;
     is_favorite: boolean;
+    year: number | null;
+    genres: string[];
+    countries: string[];
     kinopoisk_id: number | null;
     imdb_id: string | null;
     poster_url: string | null;
@@ -21,6 +24,10 @@ export interface EntryCreate {
     watched_at: string;
     rating: number;
     is_favorite?: boolean;
+    watchlist_id?: number;
+    year?: number | null;
+    genres?: string[];
+    countries?: string[];
     kinopoisk_id?: number | null;
     imdb_id?: string | null;
     poster_url?: string | null;
@@ -43,6 +50,8 @@ export interface SearchResult {
     seasons_count: number | null;
     rating_kinopoisk: number | null;
     rating_imdb: number | null;
+    genres: string[];
+    countries: string[];
 }
 export interface TitleDetails {
     description: string | null;
@@ -59,6 +68,43 @@ export interface WatchlistItem {
     media_type: MediaType;
     poster_url: string | null;
     year: number | null;
+    genres: string[];
+    countries: string[];
+    imdb_id?: string | null;
+    description?: string | null;
+    duration?: number | null;
+    seasons_count?: number | null;
+    rating_kinopoisk?: number | null;
+    rating_imdb?: number | null;
+    is_favorite?: boolean;
+}
+
+export interface MediaItem {
+    kinopoisk_id: number | null;
+    title: string;
+    media_type: MediaType;
+    poster_url: string | null;
+    year?: number | null;
+    genres?: string[];
+    countries?: string[];
+    description?: string | null;
+    duration?: number | null;
+    seasons_count?: number | null;
+    imdb_id?: string | null;
+    rating_kinopoisk?: number | null;
+    rating_imdb?: number | null;
+    entry_id?: number;
+    watchlist_id?: number;
+    is_favorite?: boolean;
+}
+
+export interface CatalogFilters {
+    genres: { slug: string; name: string }[];
+    countries: { id: number; country: string }[];
+}
+export interface CatalogPageData {
+    items: SearchResult[];
+    total_pages: number;
 }
 export interface EntryUpdate {
     title?: string;

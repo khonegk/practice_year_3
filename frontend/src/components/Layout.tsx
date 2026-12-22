@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/useAuthStore';
+import { useLibraryStore } from '../stores/useLibraryStore';
+import { LibraryDialogs } from './LibraryDialogs';
 import styles from '../styles/app.module.css';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -14,7 +16,13 @@ export function Layout() {
     const user = useAuthStore((s) => s.user);
     const loadUser = useAuthStore((s) => s.loadUser);
     const logout = useAuthStore((s) => s.logout);
+    const loadLibrary = useLibraryStore((s) => s.load);
+    const resetLibrary = useLibraryStore((s) => s.reset);
     const navigate = useNavigate();
+    useEffect(() => {
+        resetLibrary();
+        if (token) void loadLibrary();
+    }, [token, loadLibrary, resetLibrary]);
     useEffect(() => {
         if (token && !user) {
             loadUser().catch(() => {});
@@ -59,6 +67,9 @@ export function Layout() {
                                 <NavLink to="/watchlist" className={linkClass}>
                                     Хочу посмотреть
                                 </NavLink>
+                                <NavLink to="/catalog" className={linkClass}>
+                                    Каталог
+                                </NavLink>
                                 {user && (
                                     <span className={styles.userChip}>
                                         <span className={styles.avatar} aria-hidden="true">
@@ -82,6 +93,7 @@ export function Layout() {
             <main className={styles.container}>
                 <Outlet />
             </main>
+            {token && <LibraryDialogs />}
             <footer className={styles.footer}>
                 Данные о фильмах, сериалах, постеры и рейтинги: Кинопоиск и IMDb (через неофициальный API Кинопоиска)
             </footer>

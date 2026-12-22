@@ -3,7 +3,11 @@ import { EntryCard } from '../components/EntryCard';
 import { EntryForm } from '../components/EntryForm';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Modal } from '../components/Modal';
+import { RatingDistribution } from '../components/RatingDistribution';
+import { MediaFilters, initialMediaFilters, matchesMediaFilters } from '../components/MediaFilters';
+import { useMediaMetadata } from '../hooks/useMediaMetadata';
 import { useEntriesStore } from '../stores/useEntriesStore';
+import { useLibraryStore } from '../stores/useLibraryStore';
 import styles from '../styles/app.module.css';
 import type { Entry, MediaType } from '../types';
 import { byDateDesc } from '../utils';
@@ -67,7 +71,10 @@ export function EntriesPage() {
                         errorMessage={action.status === 'error' ? action.message : undefined}
                         onSubmit={async (data) => {
                             const created = await addEntry(data);
-                            if (created) setIsFormOpen(false);
+                            if (created) {
+                                setIsFormOpen(false);
+                                await useLibraryStore.getState().load();
+                            }
                             return created;
                         }} onCancel={() => setIsFormOpen(false)}/>
                 </Modal>
@@ -86,6 +93,8 @@ interface ContentProps {
     onAdd: () => void;
 }
 function Content({ entries, filter, sort, search, onFilter, onSort, onSearch, onAdd }: ContentProps) {
+    const [filters, setFilters] = useState(initialMediaFilters);
+    const { items, loading } = useMediaMetadata(entries);
     if (entries.length === 0) {
         return (
             <section className={styles.emptyState}>
@@ -97,8 +106,9 @@ function Content({ entries, filter, sort, search, onFilter, onSort, onSearch, on
     }
     const query = search.trim().toLowerCase();
     const visible = sortEntries(
-        entries.filter(
+        items.filter(
             (entry) =>
+                matchesMediaFilters(entry, filters) &&
                 (filter === 'all' || entry.media_type === filter) &&
                 (query === '' || entry.title.toLowerCase().includes(query)),
         ), sort,
@@ -127,19 +137,10 @@ function Content({ entries, filter, sort, search, onFilter, onSort, onSearch, on
                     value={search}
                     onChange={(e) => onSearch(e.target.value)}
                 />
-                <select
-                    className={`${styles.input} ${styles.toolbarSort}`}
-                    aria-label="Сортировка"
-                    value={sort}
-                    onChange={(e) => onSort(e.target.value as Sort)}
-                >
-                    {SORTS.map((item) => (
-                        <option key={item.value} value={item.value}>
-                            {item.label}
-                        </option>
-                    ))}
-                </select>
             </div>
+            <MediaFilters items={items} value={{ ...filters, sort: sort === 'date' ? 'default' : sort }} loading={loading}
+                sortOptions={SORTS.map((option) => ({ ...option, value: option.value === 'date' ? 'default' : option.value }))}
+                onChange={(next) => { setFilters(next); onSort(next.sort === 'default' ? 'date' : next.sort as Sort); }} />
             {visible.length === 0 ? (
                 <p className={styles.empty}>Ничего не подошло под выбранные условия.</p>
             ) : (
@@ -154,22 +155,23 @@ function Content({ entries, filter, sort, search, onFilter, onSort, onSearch, on
 }
 function Stats({ entries }: { entries: Entry[] }) {
     const movies = entries.filter((entry) => entry.media_type === 'movie').length;
-    const average = entries.reduce((sum, entry) => sum + entry.rating, 0) / entries.length;
     const items = [
         { label: 'Всего', value: String(entries.length) },
         { label: 'Фильмов', value: String(movies) },
         { label: 'Сериалов', value: String(entries.length - movies) },
-        { label: 'Средняя оценка', value: average.toFixed(1) },
     ];
     return (
-        <dl className={styles.stats}>
+        <div className={styles.stats}>
+            <dl className={styles.statList}>
             {items.map((item) => (
                 <div key={item.label} className={styles.stat}>
                     <dd>{item.value}</dd>
                     <dt>{item.label}</dt>
                 </div>
             ))}
-        </dl>
+            </dl>
+            <RatingDistribution entries={entries} />
+        </div>
     );
 }
 function GridSkeleton() {

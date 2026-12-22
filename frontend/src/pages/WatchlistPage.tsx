@@ -1,97 +1,66 @@
-import { useEffect, useMemo, useState } from 'react';
-import { addToWatchlist, getErrorMessage, getWatchlist, removeFromWatchlist } from '../api';
-import { ErrorMessage } from '../components/ErrorMessage';
-import { Poster } from '../components/Poster';
+import { useMemo, useState } from 'react';
+import { MediaFilters, initialMediaFilters, matchesMediaFilters } from '../components/MediaFilters';
+import { MediaSkeleton } from '../components/MediaSkeleton';
+import { TitleCard } from '../components/TitleCard';
 import { TitleSearch } from '../components/TitleSearch';
+import { useMediaMetadata } from '../hooks/useMediaMetadata';
+import { useLibraryStore } from '../stores/useLibraryStore';
 import styles from '../styles/app.module.css';
-import type { MediaType, SearchResult, WatchlistItem } from '../types';
+import type { MediaType, SearchResult } from '../types';
+
+const sorts = [
+    { value: 'default', label: 'По добавлению' },
+    { value: 'title', label: 'По названию' },
+    { value: 'year', label: 'По году' },
+];
 
 export function WatchlistPage() {
-    const [items, setItems] = useState<WatchlistItem[]>([]);
+    const items = useLibraryStore((s) => s.wanted);
+    const loading = useLibraryStore((s) => !s.ready);
+    const busy = useLibraryStore((s) => s.busy);
+    const want = useLibraryStore((s) => s.want);
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState<SearchResult | null>(null);
-    const [error, setError] = useState('');
-    const [busy, setBusy] = useState(false);
-    useEffect(() => {
-        getWatchlist().then(setItems).catch((e: unknown) => setError(getErrorMessage(e)));
-    }, []);
-    const add = async () => {
-        if (!selected) return;
-        setBusy(true);
-        setError('');
-        try {
-            const added = await addToWatchlist(selected);
-            setItems((current) => [...current, added]);
+    const [filters, setFilters] = useState(initialMediaFilters);
+    const enriched = useMediaMetadata(items);
+
+    const add = async (item: SearchResult) => {
+        if (await want(item)) {
             setSelected(null);
             setQuery('');
-        } catch (e) {
-            setError(getErrorMessage(e));
-        } finally {
-            setBusy(false);
         }
     };
-    const remove = async (id: number) => {
-        try {
-            await removeFromWatchlist(id);
-            setItems((current) => current.filter((item) => item.kinopoisk_id !== id));
-        } catch (e) {
-            setError(getErrorMessage(e));
-        }
-    };
-    const groups = useMemo(() => ({
-        movie: items.filter((item) => item.media_type === 'movie'),
-        series: items.filter((item) => item.media_type === 'series'),
-    }), [items]);
-    return (
-        <>
-            <header className={styles.pageHeader}>
-                <div>
-                    <h1>Хочу посмотреть</h1>
-                    <p className={styles.lead}>Сохраните фильмы и сериалы на потом</p>
-                </div>
-            </header>
-            <section className={styles.watchlistSearch} aria-label="Добавить в список">
-                <TitleSearch
-                    value={query}
-                    selected={selected}
-                    onChange={(value) => { setQuery(value); setSelected(null); }}
-                    onSelect={(item) => { setSelected(item); setQuery(item.title); }}
-                    onReset={() => { setSelected(null); setQuery(''); }}
-                />
-                <button className={styles.buttonPrimary} type="button" disabled={!selected || busy} onClick={add}>
-                    {busy ? 'Добавляем…' : 'Добавить в список'}
-                </button>
-            </section>
-            {error && <ErrorMessage message={error} />}
-            <div className={styles.watchlistSections}>
-                <WatchlistGroup title="Фильмы" type="movie" items={groups.movie} onRemove={remove} />
-                <WatchlistGroup title="Сериалы" type="series" items={groups.series} onRemove={remove} />
-            </div>
-        </>
-    );
-}
-function WatchlistGroup({ title, type, items, onRemove }: {
-    title: string; type: MediaType; items: WatchlistItem[]; onRemove: (id: number) => void;
-}) {
-    return (
-        <section className={styles.section}>
-            <div className={styles.sectionHeader}><h2>{title}</h2><span className={styles.watchlistCount}>{items.length}</span></div>
-            {items.length ? (
-                <div className={styles.watchlistGrid}>
-                    {items.map((item) => (
-                        <article className={styles.watchlistCard} key={item.kinopoisk_id}>
-                            <div className={styles.watchlistPoster}><Poster url={item.poster_url} title={item.title} /></div>
-                            <div className={styles.watchlistCardBody}>
-                                <strong>{item.title}</strong>
-                                {item.year && <span>{item.year}</span>}
-                                <button type="button" className={styles.watchlistRemove} onClick={() => onRemove(item.kinopoisk_id)}>
-                                    Убрать
-                                </button>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-            ) : <p className={styles.empty}>Пока нет {type === 'movie' ? 'фильмов' : 'сериалов'} в списке</p>}
+    const visible = useMemo(() => {
+        const result = enriched.items.filter((item) => matchesMediaFilters(item, filters));
+        if (filters.sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+        if (filters.sort === 'year') result.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+        return result;
+    }, [enriched.items, filters]);
+    return <>
+        <header className={styles.pageHeader}>
+            <div><h1>Хочу посмотреть</h1><p className={styles.lead}>Фильмы и сериалы на потом</p></div>
+        </header>
+        <section className={styles.watchlistSearch} aria-label="Добавить в список">
+            <TitleSearch value={query} selected={selected}
+                onChange={(value) => { setQuery(value); setSelected(null); }}
+                onSelect={(item) => { setSelected(item); setQuery(item.title); }}
+                onReset={() => { setSelected(null); setQuery(''); }}
+                onAdd={add} addBusy={busy} />
         </section>
-    );
+        <MediaFilters items={enriched.items} value={filters} onChange={setFilters}
+            sortOptions={sorts} loading={loading || enriched.loading} />
+        {loading ? <MediaSkeleton /> : <div className={styles.watchlistSections}>
+            {(['movie', 'series'] as MediaType[]).map((type) => {
+                const group = visible.filter((item) => item.media_type === type);
+                return <section className={styles.section} key={type}>
+                    <div className={styles.sectionHeader}>
+                        <h2>{type === 'movie' ? 'Фильмы' : 'Сериалы'}</h2>
+                        <span className={styles.watchlistCount}>{group.length}</span>
+                    </div>
+                    {group.length ? <div className={styles.grid}>{group.map((item) =>
+                        <TitleCard key={item.kinopoisk_id} item={item} />)}</div> : <p className={styles.empty}>Пока нет {type === 'movie' ? 'фильмов' : 'сериалов'} по выбранным условиям</p>}
+                </section>;
+            })}
+        </div>}
+    </>;
 }
