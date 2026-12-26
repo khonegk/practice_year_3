@@ -13,12 +13,10 @@ def login(data: LoginData):
         raise HTTPException(status_code=401, detail="Неверный логин или пароль")
     return Token(access_token=create_access_token(data.username))
 
-
 class RegisterData(BaseModel):
     username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_]+$")
     full_name: str = Field(min_length=2, max_length=60)
     password: str = Field(min_length=6, max_length=128)
-
 
 @router.post("/register", response_model=Token, status_code=201)
 def register(data: RegisterData):
@@ -35,4 +33,7 @@ def register(data: RegisterData):
 
 @router.get("/me", response_model=UserOut)
 def me(current_user: UserOut = Depends(get_current_user)):
+    with connect() as db:
+        row = db.execute("SELECT avatar_url FROM user_profiles WHERE user_id = ?", (current_user.id,)).fetchone()
+    current_user.avatar_url = row["avatar_url"] if row else None
     return current_user

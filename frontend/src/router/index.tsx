@@ -10,6 +10,8 @@ import { WatchlistPage } from '../pages/WatchlistPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { CatalogPage } from '../pages/CatalogPage';
 import { TitleDetailsPage } from '../pages/TitleDetailsPage';
+import { ProfilePage } from '../pages/ProfilePage';
+import { PeoplePage } from '../pages/PeoplePage';
 
 export const router = createBrowserRouter([
     {
@@ -19,10 +21,13 @@ export const router = createBrowserRouter([
             { index: true, element: <HomePage /> }, // /
             { path: 'login', element: <LoginPage /> }, // /login
             { path: 'register', element: <RegisterPage /> },
+            { path: 'profile/:username', element: <ProfilePage /> },
+            { path: 'people', element: <PeoplePage /> },
             {
                 element: <PrivateRoute />,
                 children: [
                     { path: 'entries', element: <EntriesPage /> },
+                    { path: 'profile', element: <ProfilePage /> },
                     { path: 'watchlist', element: <WatchlistPage /> },
                     { path: 'catalog', element: <CatalogPage /> },
                     { path: 'catalog/:genre', element: <CatalogPage /> },

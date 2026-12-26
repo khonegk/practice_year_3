@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type { AxiosError } from 'axios';
 import type { CatalogFilters, CatalogPageData, Entry, EntryCreate, EntryUpdate, LoginData, MediaItem, RegisterData, SearchResult, TitleDetails, Token, User, WatchlistItem } from '../types';
+import type { Profile, ProfileFavorites, ProfilePerson, ProfileUpdate } from '../types/profile';
 const TOKEN_KEY = 'token';
 
 export const getStoredToken = (): string | null => localStorage.getItem(TOKEN_KEY);
@@ -11,6 +12,11 @@ export const apiClient = axios.create({
     baseURL: 'http://localhost:8000',
     timeout: 5000,
 });
+
+export function profileCoverUrl(url: string | null): string | undefined {
+    if (!url) return undefined;
+    return url.startsWith('/') ? new URL(url, apiClient.defaults.baseURL).href : url;
+}
 
 apiClient.interceptors.request.use((config) => {
     const token = getStoredToken();
@@ -135,3 +141,23 @@ export const setTitleFavorite = async (id: number, favorite: boolean): Promise<v
     if (favorite) await apiClient.put(`/catalog/favorites/${id}`);
     else await apiClient.delete(`/catalog/favorites/${id}`);
 };
+
+export const searchProfiles = async (q: string): Promise<ProfilePerson[]> =>
+    (await apiClient.get<ProfilePerson[]>('/profiles/', { params: { q } })).data;
+export const getProfile = async (username: string): Promise<Profile> =>
+    (await apiClient.get<Profile>(`/profiles/${encodeURIComponent(username)}`)).data;
+export const getProfileFavorites = async (username: string, offset = 0): Promise<ProfileFavorites> =>
+    (await apiClient.get<ProfileFavorites>(`/profiles/${encodeURIComponent(username)}/favorites`,
+        { params: { offset }, timeout: 90000 })).data;
+export const updateProfile = async (data: ProfileUpdate): Promise<void> => {
+    await apiClient.patch('/profiles/me', data);
+};
+export const getRelationship = async (username: string): Promise<boolean> =>
+    (await apiClient.get<{ following: boolean }>(`/profiles/${encodeURIComponent(username)}/relationship`)).data.following;
+export const setFollowing = async (username: string, following: boolean): Promise<void> => {
+    const url = `/profiles/${encodeURIComponent(username)}/follow`;
+    if (following) await apiClient.put(url);
+    else await apiClient.delete(url);
+};
+export const getConnections = async (username: string, kind: 'followers' | 'following', offset = 0): Promise<ProfilePerson[]> =>
+    (await apiClient.get<ProfilePerson[]>(`/profiles/${encodeURIComponent(username)}/${kind}`, { params: { offset } })).data;

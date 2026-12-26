@@ -13,12 +13,16 @@ FrameLog помогает вести личный список просмотр�
    ```powershell
    cd backend
    py -m pip install -r requirements.txt
+   ```
+   ```
    py -m uvicorn main:app --reload --port 8000
    ```
 3. Во втором терминале запустите интерфейс:
    ```powershell
    cd frontend
    npm install
+   ```
+   ```
    npm run dev
    ```
 Откройте `http://localhost:3000`. Документация API доступна по адресу `http://localhost:8000/docs`.

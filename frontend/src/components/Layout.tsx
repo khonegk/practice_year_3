@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useLibraryStore } from '../stores/useLibraryStore';
 import { LibraryDialogs } from './LibraryDialogs';
+import { profileCoverUrl } from '../api';
 import styles from '../styles/app.module.css';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -15,10 +16,13 @@ export function Layout() {
     const token = useAuthStore((s) => s.token);
     const user = useAuthStore((s) => s.user);
     const loadUser = useAuthStore((s) => s.loadUser);
-    const logout = useAuthStore((s) => s.logout);
     const loadLibrary = useLibraryStore((s) => s.load);
     const resetLibrary = useLibraryStore((s) => s.reset);
-    const navigate = useNavigate();
+    const location = useLocation();
+    const namedProfile = useMatch('/profile/:username');
+    const profilePage = location.pathname === '/profile' || !!namedProfile;
+    const ownProfile = location.pathname === '/profile' ||
+        (!!user && namedProfile?.params.username?.toLowerCase() === user.username.toLowerCase());
     useEffect(() => {
         resetLibrary();
         if (token) void loadLibrary();
@@ -32,10 +36,6 @@ export function Layout() {
         document.documentElement.dataset.theme = theme;
         localStorage.setItem('theme', theme);
     }, [theme]);
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
     return (
         <div className={styles.app}>
             <header className={styles.header}>
@@ -70,17 +70,18 @@ export function Layout() {
                                 <NavLink to="/catalog" className={linkClass}>
                                     Каталог
                                 </NavLink>
+                                <NavLink to="/people" className={linkClass}>
+                                    Пользователи
+                                </NavLink>
                                 {user && (
-                                    <span className={styles.userChip}>
+                                    <Link to="/profile" aria-current={ownProfile ? 'page' : undefined}
+                                        className={`${styles.navLink} ${styles.userChip} ${ownProfile ? styles.navLinkActive : ''}`}>
                                         <span className={styles.avatar} aria-hidden="true">
-                                            {user.full_name.charAt(0).toUpperCase()}
+                                            {user.avatar_url ? <img src={profileCoverUrl(user.avatar_url)} alt="" /> : user.full_name.charAt(0).toUpperCase()}
                                         </span>
                                         <span className={styles.userName}>{user.full_name}</span>
-                                    </span>
+                                    </Link>
                                 )}
-                                <button type="button" className={styles.buttonQuiet} onClick={handleLogout}>
-                                    Выйти
-                                </button>
                             </>
                         ) : (
                             <NavLink to="/login" className={linkClass}>
@@ -90,7 +91,7 @@ export function Layout() {
                     </nav>
                 </div>
             </header>
-            <main className={styles.container}>
+            <main className={`${styles.container} ${profilePage ? styles.profileContainer : ''}`}>
                 <Outlet />
             </main>
             {token && <LibraryDialogs />}

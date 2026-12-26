@@ -61,10 +61,15 @@
   font-weight: 600;
 }.userChip {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
-  gap: 8px;
-  margin: 0 4px 0 8px;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 12px 3px 5px;
+  min-height: 34px;
 }.avatar {
+  overflow: hidden;
+  flex: none;
   width: 28px;
   height: 28px;
   display: inline-flex;
@@ -76,8 +81,8 @@
   font-size: 0.85rem;
   font-weight: 600;
 }.userName {
-  color: var(--ink-2);
-  font-size: 0.92rem;
+  color: inherit;
+  line-height: 1.4;
 }.container {
   flex: 1;
   width: 100%;
@@ -87,6 +92,8 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+}.container.profileContainer {
+  padding-top: 0;
 }.footer {
   max-width: 1120px;
   width: 100%;
@@ -95,6 +102,7 @@
   color: var(--muted);
   font-size: 0.82rem;
 }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
 .buttonPrimary,
 .buttonDanger,
 .buttonQuiet {
@@ -871,4 +879,89 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .posterSkeleton { animation: none; }
+}
+.entriesPage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas: "header header header header" "counts counts counts chart"
+    "controls controls controls controls" "results results results results";
+  gap: 24px 12px;
+  min-width: 0;
+}
+.entriesHeader { grid-area: header; align-items: flex-start; }
+.entriesCounts {
+  grid-area: counts;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.entriesCount {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 116px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.entriesCount dt { color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+.entriesCount dd { margin: 0; font-size: 1.7rem; font-weight: 600; line-height: 1.15; }
+.entriesChart { grid-area: chart; min-width: 0; }
+.entriesChart .distribution { height: 100%; min-height: 116px; display: flex; flex-direction: column; justify-content: center; }
+.entriesChart .distributionBars { height: 38px; }
+.entriesControls {
+  grid-area: controls;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.entriesResults { grid-area: results; min-width: 0; }
+@media (min-width: 980px) {
+  .entriesPage {
+    grid-template-columns: minmax(0, 1.57fr) minmax(300px, 1fr);
+    grid-template-areas: "header chart" "controls chart" "controls counts" "results results";
+    gap: 14px 32px;
+    align-items: start;
+  }
+  .entriesHeader { align-items: center; align-self: center; flex-wrap: nowrap; gap: 12px; }
+  .entriesHeader > div { min-width: 0; }
+  .entriesHeader > button { flex: none; }
+  .entriesCounts {
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    align-self: stretch;
+    align-items: center;
+  }
+  .entriesCount {
+    min-height: 56px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .entriesCount + .entriesCount { border-left: 1px solid var(--line); }
+  .entriesCount dt, .entriesCount dd { font-size: 0.9rem; font-weight: 400; color: var(--ink-2); }
+  .entriesChart .distribution { min-height: 130px; padding: 12px 20px; }
+  .entriesControls { gap: 20px; }
+  .entriesResults { margin-top: 10px; }
+}
+@media (max-width: 760px) {
+  .entriesPage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "counts" "chart" "controls" "results";
+    gap: 16px;
+  }
+  .entriesCounts { gap: 8px; }
+  .entriesCount { min-height: 80px; padding: 10px 12px; }
+  .entriesChart .distribution { min-height: 90px; }
+  .entriesControls { gap: 16px; }
 }

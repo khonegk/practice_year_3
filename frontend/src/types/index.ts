@@ -117,6 +117,7 @@ export interface User {
     id: number;
     username: string;
     full_name: string;
+    avatar_url?: string | null;
 }
 export interface LoginData {
     username: string;

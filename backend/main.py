@@ -8,6 +8,7 @@ from routers.catalog import router as catalog_router
 from database import connect, initialize, encode
 from security import hash_password
 from routers.search import router as search_router
+from routers.profiles import router as profiles_router
 
 app = FastAPI(
     title="FrameLog",
@@ -24,6 +25,7 @@ app.include_router(auth_router)
 app.include_router(entries_router)
 app.include_router(watchlist_router)
 app.include_router(catalog_router)
+app.include_router(profiles_router)
 
 @app.on_event("startup")
 def prepare_database():

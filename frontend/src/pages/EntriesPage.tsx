@@ -52,7 +52,8 @@ export function EntriesPage() {
     const isBusy = action.status === 'loading';
     return (
         <>
-            <div className={styles.pageHeader}>
+            <div className={styles.entriesPage}>
+            <div className={`${styles.pageHeader} ${styles.entriesHeader}`}>
                 <div>
                     <h1>Мои просмотры</h1>
                     <p className={styles.lead}>Фильмы и сериалы, которые вы уже посмотрели.</p>
@@ -61,9 +62,10 @@ export function EntriesPage() {
                     Добавить просмотр
                 </button>
             </div>
-            {(state.status === 'idle' || state.status === 'loading') && <GridSkeleton />}
-            {state.status === 'error' && <ErrorMessage message={state.message} onRetry={fetchEntries} />}
+            {(state.status === 'idle' || state.status === 'loading') && <div className={styles.entriesResults}><GridSkeleton /></div>}
+            {state.status === 'error' && <div className={styles.entriesResults}><ErrorMessage message={state.message} onRetry={fetchEntries} /></div>}
             {state.status === 'success' && (<Content entries={state.data} filter={filter} sort={sort} search={search} onFilter={setFilter} onSort={setSort} onSearch={setSearch} onAdd={() => setIsFormOpen(true)}/>)}
+            </div>
             {isFormOpen && (
                 <Modal title="Новый просмотр" onClose={() => setIsFormOpen(false)}>
                     <EntryForm
@@ -95,15 +97,6 @@ interface ContentProps {
 function Content({ entries, filter, sort, search, onFilter, onSort, onSearch, onAdd }: ContentProps) {
     const [filters, setFilters] = useState(initialMediaFilters);
     const { items, loading } = useMediaMetadata(entries);
-    if (entries.length === 0) {
-        return (
-            <section className={styles.emptyState}>
-                <h2>Здесь пока пусто</h2>
-                <p>Добавьте первый просмотренный фильм или сериал</p>
-                <button type="button" className={styles.buttonPrimary} onClick={onAdd}>Добавить первый просмотр</button>
-            </section>
-        );
-    }
     const query = search.trim().toLowerCase();
     const visible = sortEntries(
         items.filter(
@@ -115,33 +108,42 @@ function Content({ entries, filter, sort, search, onFilter, onSort, onSearch, on
     );
     return (
         <>
-            <Stats entries={entries} />
-            <div className={styles.toolbar}>
-                <div className={styles.segmented} role="group" aria-label="Фильтр по типу">
-                    {FILTERS.map((item) => (
-                        <button
-                            key={item.value}
-                            type="button"
-                            className={filter === item.value ? styles.segmentButtonActive : styles.segmentButton}
-                            aria-pressed={filter === item.value}
-                            onClick={() => onFilter(item.value)}
-                        >{item.label}
-                        </button>
-                    ))}
+                <Stats entries={entries} />
+                <div className={styles.entriesControls}>
+                    <div className={styles.toolbar}>
+                        <div className={styles.segmented} role="group" aria-label="Фильтр по типу">
+                            {FILTERS.map((item) => (
+                                <button
+                                    key={item.value}
+                                    type="button"
+                                    className={filter === item.value ? styles.segmentButtonActive : styles.segmentButton}
+                                    aria-pressed={filter === item.value}
+                                    onClick={() => onFilter(item.value)}
+                                >{item.label}
+                                </button>
+                            ))}
+                        </div>
+                        <input
+                            type="search"
+                            className={`${styles.input} ${styles.toolbarSearch}`}
+                            placeholder="Найти в моём списке"
+                            aria-label="Поиск по моему списку"
+                            value={search}
+                            onChange={(e) => onSearch(e.target.value)}
+                        />
+                    </div>
+                    <MediaFilters items={items} value={{ ...filters, sort: sort === 'date' ? 'default' : sort }} loading={loading}
+                        sortOptions={SORTS.map((option) => ({ ...option, value: option.value === 'date' ? 'default' : option.value }))}
+                        onChange={(next) => { setFilters(next); onSort(next.sort === 'default' ? 'date' : next.sort as Sort); }} />
                 </div>
-                <input
-                    type="search"
-                    className={`${styles.input} ${styles.toolbarSearch}`}
-                    placeholder="Найти в моём списке"
-                    aria-label="Поиск по моему списку"
-                    value={search}
-                    onChange={(e) => onSearch(e.target.value)}
-                />
-            </div>
-            <MediaFilters items={items} value={{ ...filters, sort: sort === 'date' ? 'default' : sort }} loading={loading}
-                sortOptions={SORTS.map((option) => ({ ...option, value: option.value === 'date' ? 'default' : option.value }))}
-                onChange={(next) => { setFilters(next); onSort(next.sort === 'default' ? 'date' : next.sort as Sort); }} />
-            {visible.length === 0 ? (
+            <div className={styles.entriesResults}>
+            {entries.length === 0 ? (
+                <section className={styles.emptyState}>
+                    <h2>Здесь пока пусто</h2>
+                    <p>Добавьте первый просмотренный фильм или сериал</p>
+                    <button type="button" className={styles.buttonPrimary} onClick={onAdd}>Добавить первый просмотр</button>
+                </section>
+            ) : visible.length === 0 ? (
                 <p className={styles.empty}>Ничего не подошло под выбранные условия.</p>
             ) : (
                 <div className={styles.grid}>
@@ -150,6 +152,7 @@ function Content({ entries, filter, sort, search, onFilter, onSort, onSearch, on
                     ))}
                 </div>
             )}
+            </div>
         </>
     );
 }
@@ -161,17 +164,17 @@ function Stats({ entries }: { entries: Entry[] }) {
         { label: 'Сериалов', value: String(entries.length - movies) },
     ];
     return (
-        <div className={styles.stats}>
-            <dl className={styles.statList}>
-            {items.map((item) => (
-                <div key={item.label} className={styles.stat}>
-                    <dd>{item.value}</dd>
-                    <dt>{item.label}</dt>
-                </div>
-            ))}
+        <>
+            <dl className={styles.entriesCounts}>
+                {items.map((item) => (
+                    <div key={item.label} className={styles.entriesCount}>
+                        <dt>{item.label}</dt>
+                        <dd>{item.value}</dd>
+                    </div>
+                ))}
             </dl>
-            <RatingDistribution entries={entries} />
-        </div>
+            <div className={styles.entriesChart}><RatingDistribution entries={entries} /></div>
+        </>
     );
 }
 function GridSkeleton() {
